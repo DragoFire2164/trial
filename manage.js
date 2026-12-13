@@ -325,7 +325,10 @@
 
   function isProductPriceCheckStale(product) {
     const pricedOffers = (product.offers || []).filter((offer) => String(offer.price || '').trim());
-    if (pricedOffers.length) return pricedOffers.some((offer) => isPriceCheckStale(offer.priceCheckedAt));
+    const hasProductPrice = Boolean(String(product.price || '').trim());
+    // No price entered means there is nothing to price-check.
+    if (!hasProductPrice && pricedOffers.length === 0) return false;
+    if (pricedOffers.length) return pricedOffers.some((offer) => isPriceCheckStale(offer.priceCheckedAt || product.priceCheckedAt));
     return isPriceCheckStale(product.priceCheckedAt);
   }
 

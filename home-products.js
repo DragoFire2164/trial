@@ -38,16 +38,23 @@
     if (product.checklist) body.append(node('p', 'catalog-specs', product.checklist));
     body.append(node('span', `catalog-availability availability-${product.availability}`, AVAILABILITY[product.availability] || AVAILABILITY.check));
     if (product.condition && product.condition !== 'unspecified') body.append(node('small', 'catalog-note', `Condition: ${{ new: 'New', used: 'Used', refurbished: 'Refurbished' }[product.condition] || 'Not specified'}`));
-    const offerPrices = (product.offers || []).filter((offer) => offer.price).length;
+    const pricedOffers = (product.offers || []).filter((offer) => String(offer.price || '').trim());
+    const hasAnyPrice = Boolean(String(product.price || '').trim()) || pricedOffers.length > 0;
     const priceText = product.offers?.length > 1
-      ? (offerPrices ? 'Compare retailer prices below' : 'Price varies — check each retailer')
-      : (product.price || product.offers?.find((offer) => offer.price)?.price || 'Price not provided — check seller');
+      ? (pricedOffers.length ? 'Compare listed retailer prices below' : 'No retailer prices listed')
+      : (String(product.price || '').trim() || pricedOffers[0]?.price || 'Price not listed');
     body.append(node('div', 'catalog-price', priceText));
-    const pricedOffers = (product.offers || []).filter((offer) => offer.price);
-    const offerChecksFresh = pricedOffers.length && pricedOffers.every((offer) => !isStale(offer.priceCheckedAt || product.priceCheckedAt));
-    if (pricedOffers.length) body.append(node('small', `catalog-note${offerChecksFresh ? '' : ' catalog-note-warning'}`, offerChecksFresh ? 'Retailer prices have recent check dates. Confirm the live price with each seller.' : 'One or more retailer prices need a fresh check. Confirm with each seller.'));
-    else if (product.priceCheckedAt && !isStale(product.priceCheckedAt)) body.append(node('small', 'catalog-note', `Price / availability last checked: ${displayDate(product.priceCheckedAt)}. Confirm details with the seller.`));
-    else body.append(node('small', 'catalog-note catalog-note-warning', product.priceCheckedAt ? `Last checked ${displayDate(product.priceCheckedAt)} — may be out of date. Confirm with the seller.` : 'Price / availability not recently verified. Confirm with the seller.'));
+    // Only show verification messaging when a price is actually shown.
+    if (hasAnyPrice) {
+      const offerChecksFresh = pricedOffers.length > 0
+        ? pricedOffers.every((offer) => !isStale(offer.priceCheckedAt || product.priceCheckedAt))
+        : !isStale(product.priceCheckedAt);
+      const lastChecked = displayDate(product.priceCheckedAt);
+      if (pricedOffers.length && offerChecksFresh) body.append(node('small', 'catalog-note', 'Listed retailer prices have recent check dates. Confirm the live price with each seller.'));
+      else if (pricedOffers.length) body.append(node('small', 'catalog-note catalog-note-warning', 'Listed retailer prices may have changed. Confirm current prices with each seller.'));
+      else if (lastChecked && offerChecksFresh) body.append(node('small', 'catalog-note', `Price last checked ${lastChecked}. Confirm the live price with the seller.`));
+      else body.append(node('small', 'catalog-note catalog-note-warning', 'A price is listed but has not been recently verified. Confirm with the seller.'));
+    }
     if (product.shippingNote) body.append(node('small', 'catalog-note', `Shipping note: ${product.shippingNote}`));
     const actions = node('div', 'catalog-actions');
     const offers = product.offers?.length ? product.offers : (product.url ? [{ retailer: product.seller || 'Retailer', url: product.url, price: product.price, affiliate: false }] : []);

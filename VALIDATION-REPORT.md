@@ -24,3 +24,10 @@
 - Export `products.json` and upload it to the repository root to publish product changes.
 - The website is a product directory, not checkout software. It does not collect payments, place retailer orders, fulfill products, issue refunds or synchronize retailer inventory.
 - Use only product photos, descriptions and data you own or are authorized to republish. Price and availability must be checked with the retailer.
+
+## Additional pricing regression check
+
+- No-price product: displays `Price not listed`; no retailer price-check warning.
+- Multi-retailer product with no offer prices: displays `No retailer prices listed`; no price-verification warning.
+- Product with entered price but no recent check date: shows a verification reminder.
+- Product with a recent check date: shows the date and current-price confirmation note.

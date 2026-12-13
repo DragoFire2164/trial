@@ -53,3 +53,10 @@
 - Preserves affiliate tracking query parameters and marks commission links for public disclosure.
 - Amazon links are retained but Amazon listing content is not scraped; use authorized Amazon content/API tools.
 - Corrected the current free metadata-endpoint quota note to up to 25 requests/day, subject to service changes.
+
+## December 13, 2026 — Missing-price display fix
+
+- Product cards now say `Price not listed` (or `No retailer prices listed`) when no price was entered.
+- Price-verification warnings are hidden when no price exists.
+- Price review flags in Product Manager only apply when a price is actually entered.
+- The same pricing behavior is used on the homepage and product catalog.
